@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vorn-blender": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["tools/blender_mcp/server.py"],
+      "env": {
+        "BLENDER_EXECUTABLE": "/usr/bin/blender",
+        "VORN_PROJECT_ROOT": "."
+      }
+    }
+  }
+}
