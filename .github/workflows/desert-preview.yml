@@ -1,0 +1,47 @@
+name: Godot Desert Preview
+on:
+  push:
+    branches:
+      - desert-sand-start
+    paths:
+      - "game/maps/**"
+      - "tools/capture_desert.gd"
+      - ".github/workflows/desert-preview.yml"
+      - "project.godot"
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install display support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb unzip libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1
+
+      - name: Download Godot 4.6
+        run: |
+          curl -L --fail -o godot.zip https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.6-stable_linux.x86_64
+
+      - name: Import and validate project
+        run: |
+          xvfb-run -a ./Godot_v4.6-stable_linux.x86_64 --path . --editor --rendering-method gl_compatibility --quit
+
+      - name: Render desert screenshot
+        run: |
+          xvfb-run -a ./Godot_v4.6-stable_linux.x86_64 --path . --rendering-method gl_compatibility --script res://tools/capture_desert.gd
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vorn-desert-preview
+          path: desert-preview.png
+          if-no-files-found: warn
+          retention-days: 7
